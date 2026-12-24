@@ -1,8 +1,58 @@
-# Friendship reel
+# Friendship wrapped
 
 A private "year in review" page for each of your friends. You text each friend a personal code. It opens an envelope with a letter from you, your photos together, and stats from your texts: how many you sent, your top emoji and stickers, your busiest month, and one thing only they do.
 
+**Using an AI assistant?** [Start here](#set-it-up-with-an-ai-assistant).
+
 **See it first:** download the repo and open `reel.html` in a browser. It has two made-up friends, Casey and Jordan. The switch at the bottom of the full page changes between them.
+
+## Set it up with an AI assistant
+
+Use an assistant that can run commands on your Mac, like Claude Code, Codex or Cursor. Open it in an empty folder and paste this:
+
+```text
+Help me make my own friendship wrapped with
+https://github.com/shivanisundaresan/friendship-wrapped
+
+Clone it (don't fork it), then read README.md, starting with
+"Instructions for AI assistants", and follow it one step at a time.
+Do what you can yourself. When a step needs me, tell me exactly what
+to click or type, then wait. Start by asking me the setup questions.
+```
+
+You'll still write the letters, choose the photos, and sign in to Supabase and Vercel yourself.
+
+### Instructions for AI assistants
+
+**Goal:** a private website where each friend enters a personal code and sees only their own page.
+
+**Ask first, then start:**
+1. What name should friends see, which year is it for, and what's your time zone?
+2. Which friends? For each one: name, pink (`blush`) or blue (`sky`), and the phone numbers or emails they text from. The person can type those into `data/friends.csv` themselves if they'd rather not share them with you.
+3. Should WhatsApp count too?
+
+**Follow these steps in order.** The details are in the numbered sections below. Don't move on until the check passes.
+
+| Step | You do | The person does | Check |
+|---|---|---|---|
+| 1. Set up | Install, copy the example friends file, fill in `config.json` | Answers your questions | `npm test` has no failures, and `git config core.hooksPath` prints `.githooks` |
+| 2. Friends | Fill in `data/friends.csv` | Confirms the list | One row per friend, and every `slug` is different |
+| 3. Texts | Give them the copy commands, then run the three stats scripts | Turns on Full Disk Access for their terminal, runs the copy commands, turns it off again | `data/stats/` has a `<slug>.json` for each friend |
+| 4. Letters and photos | Run `build-previews.py`, and list what's missing | Writes the letters, adds photos and captions, looks at every preview | The script says `complete` for each friend, or the person is happy without photos |
+| 5. Supabase | Tell them what to paste and click | Creates the project, runs the SQL, changes the two settings, fills in both `.env` files | The SQL editor says `ALL CHECKS PASSED` |
+| 6. Codes and pages | Run `codes.mjs friends`, then `publish.mjs` | Says yes before anything is uploaded | Every friend says `online`, with no sign-up warning |
+| 7. Launch | Help them push to a new **private** repo | Imports it to Vercel, adds two settings, tries a code on their phone, texts the codes | The code opens the right page, with its photos |
+
+**Rules:**
+- **Don't read private files.** Never open or print `data/messages/`, `data/codes.csv`, `.env.local` or `.env.admin`. The scripts read them for you, and anything you open may be sent to your AI provider. Open letters and photos only if the person asks.
+- **Never ask for keys or passwords in chat.** The person puts keys straight into the `.env` files. `SUPABASE_SECRET_KEY` goes only in `.env.admin`, never on Vercel.
+- **Keep their copy private.** Don't fork, because a fork of a public repo is public too. The clone still points at the public repo, so change `origin` before the first push. Never force anything in `data/` into Git or turn off the commit guard.
+- **Don't invent anything.** Letters and captions should be the person's own words. If they ask for a draft, use only what they tell you, and have them check every memory and feeling in it.
+- **Ask before** uploading pages, creating a repo, deploying, or deleting anything. Never text friends yourself.
+- **If a check fails,** show the error and fix the cause. Don't loosen the database rules or edit the tests to get past it.
+- **Before changing code,** read `AGENTS.md`. Most changes only need `config.json` and `data/`. The page's design is all in `reel.html`.
+
+**When it's done:** remind them to delete `data/messages/`, and run `node scripts/codes.mjs remove-test` if you added the made-up friends.
 
 ## What you need
 
@@ -14,8 +64,8 @@ A private "year in review" page for each of your friends. You text each friend a
 ## 1. Set up the project
 
 ```bash
-git clone <this repo's address> friendship-reel
-cd friendship-reel
+git clone https://github.com/shivanisundaresan/friendship-wrapped.git friendship-wrapped
+cd friendship-wrapped
 npm install
 npm test
 mkdir -p data
@@ -108,7 +158,16 @@ Codes are saved in `data/codes.csv`. To see a page on your own computer, run `np
 
 ## 7. Launch
 
-1. Push your copy to a **private** GitHub repo and import it at [vercel.com/new](https://vercel.com/new).
+1. Create an empty **private** repo on GitHub, then push your copy to it. Don't fork this one, because forks of a public repo are public too.
+
+   ```bash
+   git remote set-url origin <your private repo's address>
+   git add config.json
+   git commit -m "Add my settings"
+   git push -u origin main
+   ```
+
+   Then import it at [vercel.com/new](https://vercel.com/new).
 2. Add two environment variables: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Nothing from `.env.admin`.
 3. Deploy, then try a code on your phone.
 4. Text each friend the link and their code.
