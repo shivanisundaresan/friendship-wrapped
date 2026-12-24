@@ -1,0 +1,38 @@
+/* The sign-in screen. Colors and lettering match reel.html; the airmail stripes use both
+   friends' colors, because nobody's own color is known until they've signed in. */
+:root{
+  --page:#B9B7B4; --ink:#2F2B2C; --paper:#FBF8F3; --pink:#F2B9C8; --blue:#6A95CE; --deep:#7a3d50; --shade:rgba(40,36,37,.22);
+  --type:"Courier Prime","Courier New",Courier,monospace;
+  --script:"Snell Roundhand","Apple Chancery","Brush Script MT",cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#2a2728}
+body{font-family:var(--type);color:var(--ink);-webkit-tap-highlight-color:transparent}
+.page{position:relative;max-width:430px;min-height:100dvh;margin:0 auto;padding:max(9dvh,40px) 22px 40px;background:var(--page);overflow:hidden;text-align:center}
+.fleck{position:absolute;background:#fff;border-radius:1px;pointer-events:none;opacity:.9}
+.page>:not(.fleck){position:relative} /* flecks stay behind everything */
+
+.wrapped{position:relative;font-size:15px;font-weight:400;margin-bottom:36px}
+.wrapped b{display:block;font-family:var(--script);font-style:italic;font-size:64px;line-height:1.1;color:var(--deep)}
+
+/* a white envelope with a striped airmail edge */
+.envelope{position:relative;transform:rotate(1.5deg);aspect-ratio:1.5;padding:12px;filter:drop-shadow(0 14px 18px var(--shade));
+  background:repeating-linear-gradient(-45deg,var(--pink) 0 14px,var(--paper) 14px 24px,var(--blue) 24px 38px,var(--paper) 38px 48px)}
+.envelope::before{content:"";position:absolute;inset:12px;background:var(--paper)}
+.envelope>*{position:absolute}
+.flap{left:12px;right:12px;top:12px;height:38%;background:#f1ebe2;clip-path:polygon(0 0,100% 0,50% 100%)}
+.seal{left:50%;top:calc(38% - 14px);width:50px;height:50px;margin-left:-25px;border-radius:47% 53% 50% 50%/52% 47% 53% 48%;background:var(--deep);color:#f6dfe5;display:grid;place-items:center;font:italic 700 27px/1 var(--script);box-shadow:inset 0 0 0 5px rgba(255,255,255,.14),0 3px 5px var(--shade)}
+
+.address{left:9%;right:9%;bottom:10%}
+.note{font-size:17px;font-weight:700}
+.address span{display:block;font-size:12px}
+.address input{width:100%;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:inherit;font:700 22px/1.5 var(--type);padding:4px 0;text-align:center;text-transform:uppercase}
+.address input:focus{outline:none;border-bottom-color:var(--blue);box-shadow:0 2px 0 var(--blue)}
+.address input::placeholder{color:var(--ink);opacity:.3;font-weight:400}
+
+.message{min-height:1.4em;margin:26px 0 10px;font-size:14px;font-weight:700}
+.go{display:inline-block;text-decoration:none;border:0;background:var(--ink);color:var(--paper);font:700 17px var(--type);padding:15px 30px;border-radius:999px;cursor:pointer;box-shadow:0 6px 12px var(--shade)}
+button:disabled{opacity:.6;cursor:default}
+.link{border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.go:focus-visible,.link:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
+.small{font-size:12px;line-height:1.5;margin:18px auto 0;max-width:300px}

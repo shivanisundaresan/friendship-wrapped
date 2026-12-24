@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# text-history exports and pipeline output (never commit raw messages)
+chat.db*
+exports/
+*.sqlite
+*.db
+
+# os / tooling
+.DS_Store
+node_modules/
+.next/
+next-env.d.ts
+.vercel/
+
+# real friends' data (names, handles, stories, photos, stats) stays on your computer
+data/
+__pycache__/

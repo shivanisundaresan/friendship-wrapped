@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your friendship reel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS (themes override these) ============ */
+:root{
+  --page:#B9B7B4; --ink:#2F2B2C; --paper:#FBF8F3; --cream:#F4EFE8; --backc:#efedea;
+  --accent:#F2B9C8; /* set per friend from friends.accent_color */
+  --deep:color-mix(in srgb,var(--accent) 55%,#7a3d50);
+  --shade:rgba(40,36,37,.22);
+  --shadow-sm:0 8px 18px color-mix(in srgb,var(--shade) 60%,transparent);
+  --shadow-md:0 12px 22px var(--shade);
+  --shadow-lg:0 18px 30px var(--shade);
+  --type:"Courier Prime","Courier New",Courier,monospace;
+  --script:"Snell Roundhand","Apple Chancery","Brush Script MT",cursive;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#2a2728}
+body{font-family:var(--type);color:var(--ink);-webkit-tap-highlight-color:transparent}
+.page{position:relative;max-width:430px;margin:0 auto;background:var(--page);overflow:hidden;padding:28px 0 40px;min-height:100dvh}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============ SHARED BITS ============ */
+/* outlined, doubled script lettering (title, cover, summary) */
+.script{font-family:var(--script);font-weight:700;font-style:italic;color:transparent;-webkit-text-stroke:1.2px var(--accent);position:relative;line-height:1;display:inline-block}
+.script::after{content:attr(data-t);position:absolute;left:2px;top:2px;-webkit-text-stroke:1px var(--accent);opacity:.55}
+/* emoji with a white die-cut edge */
+.die{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 5px 6px var(--shade));line-height:1}
+/* soft blurred stand-in until real photos exist */
+.photo{border-radius:1px;overflow:hidden;position:relative}
+.photo::before{content:"";position:absolute;inset:-12px;background:inherit;filter:blur(7px)}
+img.photo{object-fit:cover;width:100%}
+.barcode{height:18%;width:55%;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 3px,var(--ink) 3px 4px,transparent 4px 7px,var(--ink) 7px 10px,transparent 10px 11px,var(--ink) 11px 12px,transparent 12px 15px)}
+/* month bars: small on the poster, large in the open view */
+.bars{display:flex;align-items:flex-end}
+.bars i{flex:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============ PAGE ============ */
+.fleck{position:absolute;background:#fff;border-radius:1px;pointer-events:none;opacity:.9}
+.head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:0 18px}
+.title{font-size:min(58px,13.5vw);-webkit-text-stroke:2px var(--deep)}
+.title::after{-webkit-text-stroke:1.4px var(--accent);opacity:.9}
+.title.long{font-size:min(48px,11.2vw)}
+.title.tail + .subtitle{margin-top:12px} /* clears letters that hang below the line */
+.subtitle{font-family:var(--serif);font-style:italic;font-size:13px;margin:2px 0 0 54px}
+/* "2026 friendship wrapped", in each theme's own lettering; sizes scale down on small phones */
+.wrapped{font-size:min(13px,3.1vw);line-height:1.2;text-align:center}
+.wrapped b{display:block;font-family:var(--script);font-style:italic;font-size:3.1em;line-height:1.1;color:#7a3d50}
+/* pink pages: on a die-cut heart */
+.heart{position:relative;flex:none;width:min(168px,40vw);margin:-10px -10px 0 0;display:grid;place-items:center}
+.heart svg{grid-area:1/1;width:100%;transform:rotate(6deg);overflow:visible;filter:drop-shadow(0 4px 6px var(--shade))}
+.heart path{fill:var(--accent);stroke:#fff;stroke-width:4;stroke-linejoin:round}
+.heart .wrapped{grid-area:1/1;transform:translateY(-1em) rotate(6deg)}
+.hint{text-align:center;font-size:11px;margin:16px 0 4px;letter-spacing:.04em}
+
+/* collage: each section scales with the page width; pieces are placed in % */
+.sec{position:relative;width:100%}
+.label{position:absolute;pointer-events:none;line-height:1.15;z-index:3}
+.label b{display:block;font-weight:700;font-size:16px}
+.label span{font-size:9px}
+.obj{position:absolute;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;transform:var(--t);transition:transform .25s ease,filter .25s ease;animation:place .7s cubic-bezier(.2,.9,.3,1.1) both;-webkit-appearance:none}
+.obj:hover,.obj:focus-visible{filter:drop-shadow(0 10px 14px var(--shade));z-index:4}
+.obj:focus-visible{outline:2px dashed var(--ink);outline-offset:6px}
+.obj:active{transform:var(--t) scale(.97)}
+@keyframes place{from{opacity:0;transform:var(--t) translateY(24px)}}
+
+/* jewel case */
+.case{aspect-ratio:1;background:rgba(255,255,255,.3);border:1.5px solid rgba(255,255,255,.9);border-radius:4px;box-shadow:var(--shadow-lg);padding:5% 5% 5% 13%}
+.case::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10%;background:rgba(255,255,255,.45);border-right:1px solid rgba(255,255,255,.9)}
+.cover{width:100%;height:100%;background:var(--accent);display:grid;place-items:center;overflow:hidden}
+.cover .script{font-size:min(30vw,128px)}
+.cover .script,.cover .script::after{-webkit-text-stroke-color:#9a9592}
+
+/* cd (same art on the page and in the open view) */
+.cd{aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative;container-type:inline-size;border:1px solid rgba(255,255,255,.7);box-shadow:var(--shadow-md);
+  background:radial-gradient(circle,transparent 0 9%,#f2f1f0 9% 15%,#cfcdcb 15% 16%,transparent 16%),conic-gradient(from 30deg,#c9c7c5,#e8e6e5,#c4c2c0,#ecebea,#cfcdcb,#c9c7c5)}
+.cd::after{content:"";position:absolute;left:50%;top:50%;width:18%;height:18%;transform:translate(-50%,-50%);border-radius:50%;background:var(--page);box-shadow:inset 0 0 0 3px #e6e4e2}
+.cd i{position:absolute;background:var(--accent);border-radius:1px}
+.cd-ini{display:grid;place-items:end center;padding-bottom:7%;position:absolute;inset:0;z-index:1;font-family:var(--script);font-style:italic;font-weight:700;font-size:26cqw;line-height:1;color:var(--deep)}
+.page .cd{animation:spin 8s linear infinite}
+
+/* booklet */
+.booklet{display:flex;aspect-ratio:2.05/1;background:#fff;box-shadow:var(--shadow-md)}
+.booklet .pg{flex:1;padding:7%;position:relative}
+.booklet .pg + .pg{border-left:1px solid #ece9e5}
+.booklet .photo{height:100%}
+.booklet .lines{position:absolute;inset:14% 12%;background:repeating-linear-gradient(transparent 0 9px,#e7e2dc 9px 10px)}
+.booklet .for{position:absolute;left:0;top:-4px;font-family:var(--script);font-style:italic;font-size:18px}
+
+/* sticker sheet */
+.sheet{aspect-ratio:1;background:var(--accent);box-shadow:var(--shadow-md);display:grid;place-items:center;position:relative}
+.sheet .main{font-size:min(15vw,64px)}
+.sheet .sm{position:absolute;font-size:min(6vw,26px)}
+
+
+/* unique stat: a rosette, awarded for the thing only this friend does */
+.rosette{position:relative;aspect-ratio:1/1.22;container-type:inline-size}
+.rosette svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 8px var(--shade))}
+.rosette .ruffle{fill:var(--accent)} .rosette .tail{fill:var(--deep)} .rosette .disc{fill:var(--paper);stroke:var(--deep);stroke-width:1}
+.rosette b{position:absolute;left:0;right:0;top:41%;transform:translateY(-50%);text-align:center;font-family:var(--serif);font-style:italic;font-weight:400;font-size:21cqw;line-height:1}
+.rosette b.wide{font-size:15.5cqw}
+.award{width:62%;margin:8px auto 16px}
+
+/* top stickers: a fan of three on the page; #1 big and the rest in a grid when open */
+.stick{display:block;width:100%;height:100%;object-fit:contain}
+span.stick{display:grid;place-items:center;font-size:var(--fs,40px);line-height:1}
+.fan{position:relative;aspect-ratio:1.7/1}
+.fan>.die{position:absolute}
+.fan>.die:nth-child(1){left:28%;top:4%;width:44%;height:80%;z-index:1;--fs:min(20vw,86px)}
+.fan>.die:nth-child(2){left:0;top:26%;width:34%;height:62%;transform:rotate(-12deg);--fs:min(14vw,60px)}
+.fan>.die:nth-child(3){right:0;top:28%;width:34%;height:62%;transform:rotate(11deg);--fs:min(14vw,60px)}
+.ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 14px;list-style:none;margin-top:18px}
+.ranks li{text-align:center;font-size:12px}
+.ranks .die{height:88px;margin-bottom:10px;--fs:58px}
+.ranks li:first-child{grid-column:1/-1;font-size:14px}
+.ranks li:first-child .die{height:170px;--fs:120px}
+
+/* polaroid */
+.pol{background:#fff;padding:5%;box-shadow:var(--shadow-md)}
+.pol .photo{aspect-ratio:var(--ar,4/3)}
+
+/* poster */
+.poster{aspect-ratio:3/3.6;background:var(--paper);box-shadow:var(--shadow-md);padding:9% 9% 8%;display:flex;flex-direction:column;
+  background-image:linear-gradient(90deg,transparent 49.6%,rgba(0,0,0,.07) 50%,transparent 50.4%),linear-gradient(0deg,transparent 49.6%,rgba(0,0,0,.07) 50%,transparent 50.4%)}
+.poster .t{font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.poster .m{font-family:var(--serif);font-style:italic;font-size:min(9vw,38px);margin:4px 0 auto}
+.poster .m.long{font-size:min(6.4vw,26px)}
+.poster .bars{gap:2px;height:40%}
+.poster .bars i{background:#d9d4cf}
+.poster .bars i.top{background:var(--accent);outline:1px solid var(--ink)}
+
+/* back cover */
+.backc{aspect-ratio:1.1/1;background:var(--backc);box-shadow:var(--shadow-md);padding:8% 9%;display:flex;flex-direction:column;gap:4%;text-align:left}
+.backc .tl{font-size:8.5px;line-height:1.55;flex:1}
+
+/* prototype-only friend switch */
+.proto{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:26px;font-size:10px;opacity:.8}
+.proto button{font:inherit;border:1px solid var(--ink);background:none;color:var(--ink);padding:3px 9px;border-radius:999px;cursor:pointer}
+.proto button[aria-current]{background:var(--ink);color:var(--page)}
+
+/* ============ OPEN VIEW (bottom sheet) ============ */
+dialog{margin:auto auto 0;width:100%;max-width:430px;max-height:90dvh;border:0;border-radius:22px 22px 0 0;background:var(--cream);color:var(--ink);padding:22px 22px 34px;overflow:auto}
+dialog[open]{animation:up .4s cubic-bezier(.2,.9,.3,1)}
+dialog::backdrop{background:rgba(40,36,37,.5);backdrop-filter:blur(2px)}
+@keyframes up{from{transform:translateY(100%)}}
+.close{position:sticky;top:0;float:right;border:1px solid var(--ink);background:var(--cream);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;z-index:5}
+/* :where keeps this weaker than the classes below */
+:where(dialog,.stage) p{font-family:var(--serif);font-size:17px;line-height:1.5}
+dialog a{color:var(--ink);font-size:13px}
+.d-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.d-title{font-family:var(--serif);font-style:italic;font-weight:400;font-size:30px;line-height:1.1;margin:6px 0 14px}
+.d-big{font-family:var(--serif);font-size:64px;line-height:1}
+.d-row{display:flex;justify-content:space-between;border-bottom:1px dashed #bdb6ae;padding:9px 0;font-size:14px;gap:12px}
+.d-row span:first-child{flex:none;max-width:60%}
+.note{text-align:center;font-size:11px;margin-top:12px}
+.spin{width:62%;margin:6px auto 18px;animation:spin 6s linear infinite}
+/* month chart: each column is a button; group chats stacked on top of just-us */
+.chart{position:relative;display:flex;margin:40px 0 0}
+.mo{flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+.mo .area{display:flex;align-items:flex-end;height:190px;border-bottom:1px solid var(--ink)}
+.mo .col{flex:1;margin:0 2px;display:flex;flex-direction:column;gap:2px}
+.mo i,.legend i{background:var(--accent);box-shadow:inset 0 0 0 1px var(--deep)}
+.mo i.us,.legend i.us{background:var(--deep)}
+.mo b{display:block;font-size:11px;font-weight:400;line-height:18px;margin:4px 2px 0;border-radius:3px}
+.mo:hover b{background:var(--accent)}
+.mo[aria-pressed="true"] b{background:var(--ink);color:var(--cream);font-weight:700}
+.mo:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+.readout{min-height:3em}
+.legend{display:flex;gap:16px;font-size:11px;margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.callout{position:absolute;bottom:100%;transform:translateX(-50%);font-size:10px;white-space:nowrap}
+.callout::after{content:"";display:block;width:1px;height:14px;background:var(--ink);margin:3px auto 0}
+.flip{perspective:1200px;margin:26px auto 0;width:86%;cursor:pointer;border:0;background:none;display:block;font:inherit;color:inherit}
+.flip .in{position:relative;transition:transform .6s;transform-style:preserve-3d}
+.flip.flipped .in{transform:rotateY(180deg)}
+.flip .face{background:#fff;padding:6% 6% 16%;box-shadow:var(--shadow-md);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .face.b{position:absolute;inset:0;transform:rotateY(180deg);background:var(--paper);padding:10%;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:left}
+.flip .hand{font-family:var(--script);font-style:italic;font-size:26px;line-height:1.2}
+.flip .photo{aspect-ratio:4/5}
+.flip .story{font-family:var(--serif);font-size:16px;line-height:1.45}
+.letter{background:var(--paper);padding:24px 22px;box-shadow:var(--shadow-sm);background-image:repeating-linear-gradient(transparent 0 25px,#ece6de 25px 26px);background-position:0 18px}
+.letter p+p{margin-top:12px}
+.sign{font-family:var(--script);font-style:italic;font-size:30px;margin-top:14px}
+.stickers{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px 0 22px}
+.stickers .die{font-size:44px}
+.stickers .main{font-size:110px;transform:rotate(-8deg)}
+.share{background:var(--backc);padding:22px;box-shadow:var(--shadow-sm)}
+.share .script{font-size:52px}
+.share .barcode{height:36px;margin-top:18px}
+
+/* ============ PLAY (one section at a time, before the full page) ============ */
+.page.playing{display:flex;flex-direction:column;padding:0;overflow:clip} /* clip, so the buttons can stick to the bottom */
+.bg{position:absolute;inset:0 0 auto;height:100dvh;overflow:hidden;pointer-events:none}
+.stage{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:34px 22px 20px;container-type:inline-size;outline:none;transition:opacity .25s,translate .25s}
+.stage.leaving{opacity:0;translate:0 -18px}
+.nav{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;align-content:end;min-height:150px;padding:26px 20px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 46px)}
+.go{grid-column:2;border:0;background:var(--ink);color:var(--paper);font:700 16px var(--type);padding:14px 30px;border-radius:999px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.go[hidden]{display:block;visibility:hidden} /* keeps its place until the case is open */
+.link{border:0;background:none;color:inherit;font:13px var(--type);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 4px}
+.nav .link{justify-self:start}
+.nav .skip{grid-column:1/-1;justify-self:center;margin:6px 0 -10px}
+.tip{grid-column:1/-1;text-align:center;font-size:13px;min-height:34px;display:grid;place-items:center;margin-bottom:6px}
+.tip .link{padding:4px;justify-self:center}
+.go:focus-visible,.link:focus-visible,.open-it:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
+.again{position:relative;display:flex;justify-content:center;margin-top:34px}
+@keyframes rise{from{opacity:0;translate:0 20px}}
+@keyframes grow{from{transform:scaleY(0)}}
+
+/* the first page is the sign-in page (app/globals.css), the same for everyone; the envelope then opens into the stack */
+.page.playing{transition:background-color .6s}
+.stage.sealed{justify-content:flex-start;padding:max(9dvh,40px) 22px 40px;text-align:center}
+.stage.sealed+.nav{display:none}
+.mailed{font-size:15px;font-weight:400;margin-bottom:36px;line-height:normal}
+.mailed b{display:block;font-family:var(--script);font-style:italic;font-size:64px;line-height:1.1;color:#7a3d50}
+.envelope{position:relative;transform:rotate(1.5deg);aspect-ratio:1.5;filter:drop-shadow(0 14px 18px var(--shade));transition:translate .6s .95s ease-in,opacity .5s 1.05s;
+  background:repeating-linear-gradient(-45deg,#F2B9C8 0 14px,var(--paper) 14px 24px,#6A95CE 24px 38px,var(--paper) 38px 48px)}
+.envelope::before{content:"";position:absolute;inset:12px;background:#e6dfd4}
+.envelope>*{position:absolute}
+.pocket{inset:12px;z-index:2;background:var(--paper);clip-path:polygon(0 0,50% 40%,100% 0,100% 100%,0 100%)}
+.flap{left:12px;right:12px;top:12px;height:38%;z-index:3;background:#f1ebe2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transform:perspective(900px) rotateX(0);transition:transform .5s .15s,z-index 0s .4s}
+.seal{left:50%;top:calc(38% - 14px);z-index:4;width:50px;height:50px;margin-left:-25px;border-radius:47% 53% 50% 50%/52% 47% 53% 48%;background:#7a3d50;color:#f6dfe5;display:grid;place-items:center;font:italic 700 27px/1 var(--script);box-shadow:inset 0 0 0 5px rgba(255,255,255,.14),0 3px 5px var(--shade);transition:scale .25s,opacity .25s}
+.code{left:9%;right:9%;bottom:10%;z-index:3;font-size:12px;transition:opacity .25s}
+.code input{width:100%;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:inherit;font:700 22px/1.5 var(--type);padding:4px 0;text-align:center;text-transform:uppercase}
+.code input:focus{outline:none;border-bottom-color:#6A95CE;box-shadow:0 2px 0 #6A95CE}
+.code input::placeholder{color:var(--ink);opacity:.3;font-weight:400}
+.below{transition:opacity .25s}
+.below .go{font-size:17px;padding:15px 30px}
+.below .message{min-height:1.4em;margin:26px 0 10px;font:700 14px var(--type)}
+.below .small{font:12px/1.5 var(--type);margin:18px auto 0;max-width:300px}
+.contents{left:8%;right:8%;top:12%;height:80%;z-index:1;visibility:hidden;transition:translate .7s .45s cubic-bezier(.3,.8,.4,1)}
+.contents>*{position:absolute;inset:0;rotate:2deg;box-shadow:var(--shadow-sm)}
+.contents>:last-child{background:#fff;inset:7% 3% 0;rotate:-1.5deg}
+.opening .flap{transform:perspective(900px) rotateX(180deg);z-index:0}
+.opening .seal{scale:1.5;opacity:0}
+.opening .contents{visibility:visible;translate:0 -62%}
+.opening .envelope{translate:0 40px;opacity:0}
+.opening .code,.opening .below{opacity:0}
+.stage .head{padding:0;margin-bottom:10px}
+
+/* the stack stays put the whole way through; each step lifts one piece out of it, shows it, and puts it back */
+.stage.playing-stack{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:0}
+.table{grid-area:1/1;align-self:start;min-height:calc(100dvh - 190px);display:flex;flex-direction:column;justify-content:center}
+.picked .table{pointer-events:none}
+.stack{position:relative;align-self:center;width:min(100%,max(230px,(100dvh - 355px)*1.12));aspect-ratio:1/1.12;container-type:inline-size}
+.stack>*{position:absolute;border:0;padding:0;text-align:left;color:inherit;animation:spread .7s calc(var(--d)*.07s) cubic-bezier(.2,.9,.3,1.1) both}
+.folded:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
+.stack>.out{visibility:hidden}
+@keyframes spread{from{opacity:0;translate:0 60px;rotate:0deg}}
+.stack>.folded{cursor:pointer;aspect-ratio:1.42;background:var(--paper);box-shadow:var(--shadow-md);padding:6cqw 7cqw;font:italic 10cqw/1.1 var(--script);background-image:linear-gradient(0deg,transparent 49.6%,rgba(0,0,0,.09) 50%,transparent 50.4%)}
+.focus{grid-area:1/1;align-self:center;position:relative;z-index:2;padding:8px 0}
+.focus:empty{display:none}
+.card{position:relative;margin:0 auto}
+.card.print{width:86%}
+
+/* the cd case: its cover swings open to the left, with the numbers printed inside it */
+/* it lies closed, opens (.on), or turns over (.over) */
+.spread{position:relative;height:88cqw;perspective:1500px}
+.size{position:absolute;left:6.2cqw;width:87.6cqw;visibility:hidden}
+.box .case{background:color-mix(in srgb,var(--page) 72%,#fff)} /* frosted, so the stack doesn't show through */
+.box{position:absolute;top:10cqw;width:69cqw;aspect-ratio:1;left:64.7cqw;transform-style:preserve-3d;transform:translateX(-49.2cqw) scale(1.27) rotate(-2deg) rotateY(0deg);transition:transform .95s cubic-bezier(.5,0,.2,1)}
+.box.on{transform:translateX(0) scale(1) rotate(0deg) rotateY(0deg)}
+.box.over{transform:translateX(-49.2cqw) scale(1.27) rotate(-1deg) rotateY(180deg)}
+.box>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.box .case{position:absolute;inset:0;aspect-ratio:auto}
+.box .cover .script{font-size:23cqw}
+.tray{height:100%;background:color-mix(in srgb,var(--accent) 60%,#fff);display:grid;place-items:center start;padding-left:3%}
+.box.on .tray-side{padding-left:9%}
+.box.on .tray-side::before{width:6%}
+.tray .cd{width:88%;animation:spin 3.5s linear infinite paused}
+.box.on .tray .cd{animation-play-state:running}
+.tray .cd::after{background:var(--accent)}
+.lid{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,0,.2,1)}
+.box>.lid{backface-visibility:visible;-webkit-backface-visibility:visible}
+.box.on .lid{transform:rotateY(-180deg)}
+.lid>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.box .inside{transform:rotateY(180deg);padding:3%;outline:none}
+.inside::before{content:none}
+.inside>div{height:100%;background:var(--paper);padding:2.5% 5.5%;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--serif)}
+.inside h2{font:italic 400 4.7cqw/1.15 var(--serif)}
+.inside h2 b{display:block;font:400 11.5cqw/1 var(--serif);margin-bottom:.4cqw}
+.st{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 6px;font-size:4.6cqw;line-height:1.14;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);padding-top:.9cqw}
+.st b{font-size:5cqw}
+.st small{grid-column:1/-1;text-align:right;font-size:3.9cqw}
+.open-it{position:absolute;inset:0;border:0;background:none;cursor:pointer}
+.box:is(.on,.over) .open-it{display:none}
+/* the back is drawn at full size, then fitted to the box, so its text stays sharp */
+.box .rear{inset:-13.5%;transform:translateZ(-3px) rotateY(180deg) scale(.7874);padding:4% 6%}
+
+.rear .inlay{height:100%;background:var(--backc);padding:5%;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px}
+.big-emoji{display:flex;align-items:center;justify-content:center;gap:16px}
+.big-emoji>.die{font-size:19cqw}
+.big-emoji:only-child{scale:1.3}
+.big-emoji b{display:block;font:400 9.5cqw/1 var(--serif)}
+.big-emoji small{display:block;font-size:max(10.5px,3cqw);margin:3px 0 8px}
+.big-emoji .others{display:flex;gap:9px;font-size:6cqw}
+.big-emoji .others .die{filter:none}
+.inlay h2{font:italic 400 max(14px,4.4cqw) var(--serif);text-align:center}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 0;list-style:none}
+.grid li{width:20%;text-align:center;font-size:max(9.5px,2.6cqw);--fs:9cqw}
+.grid .die{height:12.5cqw;padding:0 5px;margin-bottom:4px}
+.grid.few li{width:33%;--fs:17cqw}
+.grid.few .die{height:21cqw}
+.stage .letter>*{animation:rise .5s calc(.35s + var(--i,0)*.09s) both}
+.stage .flip{margin:0;width:100%}
+
+.stage .only{text-align:center}
+.stage .only .award{width:66%;margin:14px auto 26px}
+.stage .paper{background:var(--paper);padding:22px 18px;box-shadow:var(--shadow-md)}
+.stage .paper.only{padding:26px 20px 34px}
+.stage .col{transform-origin:50% 100%;animation:grow .7s calc(.4s + var(--i)*.07s) cubic-bezier(.2,.9,.3,1.1) both}
+.stage .callout{animation:rise .4s 1.6s both}
+.stage .share .d-row{animation:rise .45s calc(.4s + var(--i,0)*.16s) both}
+
+/* ============ THEME: sky (blue photo-book pin) ============ */
+[data-theme="sky"]{--page:#B5CFEA;--ink:#1F3354;--deep:#2D4E86;--paper:#F7FAFD;--cream:#EEF4FA;--backc:var(--paper);--shade:rgba(31,51,84,.2)}
+html[data-theme="sky"]{background:#1b2638}
+[data-theme="sky"] .page{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ribbon{position:absolute;width:54px;height:1100px;background:rgba(255,255,255,.32);pointer-events:none;transform-origin:top left}
+.tag{background:#fff;padding:12px 14px 14px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:5px;transform:rotate(-2deg);max-width:54%}
+.tag-title{font-family:var(--script);font-style:italic;font-weight:700;line-height:1.1;padding:0 .12em;color:var(--accent);white-space:nowrap}
+.tag-sm{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--deep)}
+[data-theme="sky"] .label b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:17px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+[data-theme="sky"] .label span{font-family:var(--serif);font-size:10px}
+/* blue pages: a rectangle where the pink ones have the heart */
+[data-theme="sky"] .wrapped{font-family:var(--serif);font-style:italic;font-size:min(16px,3.8vw);text-align:center;background:color-mix(in srgb,var(--accent) 62%,#fff);border:5px solid #fff;padding:6px 22px 12px 18px;box-shadow:var(--shadow-sm);transform:rotate(3deg)}
+[data-theme="sky"] .wrapped b{color:var(--deep)}
+[data-theme="sky"] .wrapped span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+[data-theme="sky"] .hint{font-family:var(--serif);font-style:italic;font-size:13px}
+[data-theme="sky"] .cover{background:linear-gradient(160deg,#E4EEF8,#C4D8EF)}
+[data-theme="sky"] .cover .script,[data-theme="sky"] .cover .script::after{-webkit-text-stroke-color:#fff}
+[data-theme="sky"] .cd{background:radial-gradient(circle,transparent 0 9%,#eef3f9 9% 15%,#dfe7f1 15% 16%,#fff 16%);border-color:#e3eaf3}
+[data-theme="sky"] .cd-ini{color:var(--accent)}
+[data-theme="sky"] .sheet{background:repeating-linear-gradient(0deg,rgba(106,149,206,.28) 0 6px,transparent 6px 12px),repeating-linear-gradient(90deg,rgba(106,149,206,.28) 0 6px,transparent 6px 12px),#fff}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="page" id="page" tabindex="-1" style="outline:none"></main>
+<dialog id="detail" aria-labelledby="d-heading">
+  <form method="dialog"><button class="close" aria-label="Close">close ✕</button></form>
+  <div id="d-body"></div>
+</dialog>
+
+<script>
+/* ============ CONTENT (the only part that changes per friend) ============
+   Fake friends here. The site and scripts/build-previews.py swap in the real one.
+   friend -> that friend's row in `friends`
+   cards  -> that friend's rows in `cards`, in order
+   Titles and labels that are the same for everyone live in the code below, not here. */
+/* @data-start (everything down to @data-end is replaced) */
+const OWNER = "Riley", YEAR = 2026;
+const REELS = {
+  casey: {
+    friend: { display_name: "Casey", accent_color: "#F2B9C8", theme: "blush" },
+    cards: [
+      { type: "intro", body: "A tiny album of our year. Everything here is something we did together. Tap anything to look closer." },
+      { type: "total_texts", stats: { total: 8432, one_on_one: 5120, group_chats: 3312, from_me: 3974, from_them: 4458, one_on_one_from_me: 2433, through: "2026-12-31" } },
+      { type: "pictures", stats: { total: 418, from_me: 231, from_them: 187 } },
+      { type: "top_emoji", stats: { emoji: "😭", count: 612, runners_up: ["💀", "🫶", "✨", "🥹"] } },
+      { type: "busiest_month", stats: {
+        by_month: [410, 380, 520, 600, 890, 940, 1210, 1080, 760, 640, 560, 442],
+        one_on_one: [250, 240, 310, 360, 540, 560, 740, 650, 460, 390, 350, 270],
+        busiest_day: { date: "2026-07-18", count: 164 } } },
+      { type: "memory", title: "Beach day that turned into a sunburn", happened_on: "2026-06-14",
+        body: "We forgot sunscreen, then forgot it again the next day.",
+        photo_path: null, photo_alt: "Two friends squinting into the sun on a crowded beach" },
+      { type: "memory", title: "3am diner pancakes", happened_on: "2026-08-23",
+        body: "After karaoke. You ordered for both of us and got it exactly right.",
+        photo_path: null, photo_alt: "A stack of pancakes under bright diner lights" },
+      { type: "memory", title: "Matching costumes, zero planning", happened_on: "2026-10-31",
+        body: "Neither of us told the other. We showed up as the same thing.",
+        photo_path: null, photo_alt: "Two friends in identical homemade costumes" },
+      { type: "unique", stats: { value: "46", title: "voice memos over ten minutes", note: "Each one better than a podcast." } },
+      { type: "top_stickers", stats: { items: [{ emoji: "🐸", count: 31 }, { emoji: "🧃", count: 24 }, { emoji: "🪩", count: 19 }, { emoji: "🐈", count: 15 }, { emoji: "🍓", count: 12 }, { emoji: "🫠", count: 9 }, { emoji: "🥐", count: 8 }, { emoji: "🎀", count: 6 }, { emoji: "🛼", count: 4 }, { emoji: "🌷", count: 3 }] } },
+      { type: "letter", body: "Casey, thank you for every voice memo that was supposed to be 30 seconds and lasted ten minutes.\n\nThis year was a lot, and you made the good parts better and the hard parts lighter.\n\nHere's to more pancakes at unreasonable hours." }
+    ]
+  },
+  jordan: {
+    friend: { display_name: "Jordan", accent_color: "#6A95CE", theme: "sky" },
+    cards: [
+      { type: "intro", body: "Our year, packaged like a limited release. Tap anything to look closer." },
+      { type: "total_texts", stats: { total: 5276, one_on_one: 2140, group_chats: 3136, from_me: 2822, from_them: 2454, one_on_one_from_me: 1022, through: "2026-12-31" } },
+      { type: "pictures", stats: { total: 96, from_me: 41, from_them: 55 } },
+      { type: "top_emoji", stats: { emoji: "💀", count: 488, runners_up: ["😂", "🔥", "🫡", "🍿"] } },
+      { type: "busiest_month", stats: {
+        by_month: [300, 280, 350, 420, 610, 390, 520, 470, 880, 430, 360, 266],
+        one_on_one: [120, 110, 140, 170, 250, 160, 210, 190, 360, 170, 150, 110],
+        busiest_day: { date: "2026-09-12", count: 121 } } },
+      { type: "memory", title: "The road trip where the GPS gave up", happened_on: "2026-03-21",
+        body: "Four hours of 'trust me, it's this exit.' It was not that exit.",
+        photo_path: null, photo_alt: "A car dashboard and an empty highway at sunset" },
+      { type: "memory", title: "Pickup game, final score disputed", happened_on: "2026-06-07",
+        body: "We still say we won. We did not win.",
+        photo_path: null, photo_alt: "Friends on an outdoor basketball court" },
+      { type: "memory", title: "Thanksgiving leftovers at 1am", happened_on: "2026-11-27",
+        body: "You brought the whole pie. Respect.",
+        photo_path: null, photo_alt: "A kitchen counter covered in leftover containers" },
+      { type: "unique", stats: { value: "1 in 9", title: "texts is about a movie", note: "And at least half of those are arguments." } },
+      { type: "top_stickers", stats: { items: [{ emoji: "🦝", count: 22 }, { emoji: "🍕", count: 18 }, { emoji: "🏀", count: 13 }, { emoji: "🚗", count: 11 }, { emoji: "🫡", count: 9 }, { emoji: "🧢", count: 7 }, { emoji: "🐟", count: 6 }, { emoji: "🥧", count: 4 }, { emoji: "🎧", count: 3 }, { emoji: "🌮", count: 2 }] } },
+      { type: "letter", body: "Jordan, thanks for being the friend who always picks up, even when it's just to argue about movies.\n\nYou showed up this year in a hundred small ways, and I noticed every one.\n\nSame time next year. You're driving." }
+    ]
+  }
+};
+/* @data-end */
+/* PROTOTYPE ONLY: the switch at the bottom (or ?preview=jordan) swaps fake friends.
+   The real app picks the friend from the login session, never from the URL or the page. */
+const PREVIEW = new URLSearchParams(location.search).get("preview") || sessionStorage.getItem("preview") || "casey";
+const REEL = REELS[PREVIEW] || Object.values(REELS)[0];
+
+/* ============ HELPERS ============ */
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = n => n.toLocaleString("en-US");
+const dot = d => d.slice(5).replace("-", ".");              /* "2026-06-14" -> "06.14" */
+const pad = n => String(n).padStart(2, "0");
+const scatter = (n, make) => Array.from({ length: n }, make).join("");
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; /* same scatter every visit */
+
+/* ============ THIS FRIEND'S DATA, read once ============ */
+const F = REEL.friend, name = esc(F.display_name), initial = esc(F.display_name[0]), owner = esc(OWNER);
+const card = type => REEL.cards.find(c => c.type === type);
+const intro = card("intro"), letter = card("letter"), topStickers = card("top_stickers")?.stats.items, unique = card("unique")?.stats;
+const texts = card("total_texts")?.stats, pics = card("pictures")?.stats, emoji = card("top_emoji")?.stats, months = card("busiest_month")?.stats, byMonth = months?.by_month;
+const memories = REEL.cards.filter(c => c.type === "memory");
+const maxMonth = byMonth ? Math.max(...byMonth) : 0;
+const peaks = (byMonth || []).flatMap((v, i) => v === maxMonth ? [i] : []), tied = peaks.length > 1; /* months can tie */
+const day = iso => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8)}`;   /* "2026-07-18" -> "Jul 18" */
+/* how much of the year is counted: averages use real days, and a part-finished month is never called "quietest" */
+const through = texts?.through || `${YEAR}-12-31`;
+const daysCounted = (Date.parse(through) - Date.parse(`${YEAR}-01-01`)) / 864e5 + 1;
+const fullMonths = +through.slice(5, 7) - (new Date(Date.parse(through) + 864e5).getUTCDate() === 1 ? 0 : 1);
+const peakNames = names => peaks.map(i => names[i]).join(" & ");
+
+/* ============ SHARED PIECES (used on the page and in the open views) ============ */
+const script = (t, cls = "", tag = "span") => `<${tag} class="script ${cls}" data-t="${t}">${t}</${tag}>`;
+const TINTS = [["#7d93b5","#d9cfb8","#3d4a63"],["#c48f7a","#f0dcc8","#5b4a52"],["#8fa88a","#e8e0c9","#47584a"],["#b4a1c9","#f2d7df","#4c4560"],["#9bb0c4","#f3e3d3","#6a5a4a"],["#d3a6a0","#efe6dc","#55606e"]];
+const photo = (c, i) => {
+  if (c?.photo_path) return `<img class="photo" src="${esc(c.photo_path)}" alt="${esc(c.photo_alt)}">`;
+  const [a, b, d] = TINTS[i % TINTS.length];
+  return `<div class="photo" role="img" aria-label="${esc(c?.photo_alt)}" style="background:radial-gradient(circle at 30% 40%,${d} 0,transparent 38%),radial-gradient(circle at 72% 62%,${a} 0,transparent 45%),linear-gradient(160deg,${b},${a})"></div>`;
+};
+const bars = () => byMonth.map((v, i) => `<i class="${peaks.includes(i) ? "top" : ""}" style="height:${Math.round(v / maxMonth * 100)}%"></i>`).join("");
+/* one month in words */
+const monthLine = (i, plain) => { const us = months.one_on_one[i];
+  const head = `${MONTHS_LONG[i]}: ${num(byMonth[i])} texts`;
+  return `${plain ? head : `<b>${head}</b>`}${plain ? ", " : "<br>"}${num(us)} just us, ${num(byMonth[i] - us)} in group chats`; };
+const quietest = () => { const full = byMonth.slice(0, fullMonths), low = Math.min(...full);
+  return `${full.flatMap((v, i) => v === low ? [MONTHS_LONG[i]] : []).join(" &amp; ")} · ${num(low)} texts`; };
+const stick = (s, i) => `<div class="die">${s.photo_path
+  ? `<img class="stick" src="${esc(s.photo_path)}" alt="${esc(s.photo_alt || `Sticker number ${i + 1}`)}">`
+  : `<span class="stick">${esc(s.emoji)}</span>`}</div>`;   /* emoji stand in for the fake friends' stickers */
+/* scalloped edge of the rosette */
+const RUFFLE = Array.from({ length: 18 }, (_, i) => { const p = (k, r) => `${(50 + r * Math.cos(k * Math.PI / 18)).toFixed(1)} ${(50 + r * Math.sin(k * Math.PI / 18)).toFixed(1)}`;
+  return `${i ? "" : `M${p(0, 43)}`}Q${p(2 * i + 1, 53)} ${p(2 * i + 2, 43)}`; }).join("") + "Z";
+const kicker = t => `<p class="d-label">${t}</p>`;
+const heading = (t, hidden) => `<h2 class="${hidden ? "sr-only" : "d-title"}" id="d-heading">${t}</h2>`;
+const row = (a, b) => `<div class="d-row"><span>${a}</span><span style="text-align:right">${b}</span></div>`;
+/* the summary: one line per section on this friend's page, in page order. Each piece's sum()
+   gives [short line for the card, full line for the close-up]; sections without data add nothing. */
+const plural = (n, one, many = one + "s") => `${num(n)} ${n === 1 ? one : many}`;
+const highlights = () => LAYOUT.flatMap(sec => sec.pieces).map(({ key }) => PIECES[key])
+  .filter(p => p.sum && p.has()).flatMap(p => p.sum());
+
+/* ============ THEMES ============ */
+const WRAPPED = `${YEAR} friendship wrapped`;
+const wrapped = `<div class="wrapped"><b>${YEAR}</b> <span>friendship<br>wrapped</span></div>`;
+const THEMES = {
+  blush: {
+    backdrop: n => scatter(n, () => { const s = 3 + rnd() * 7;
+      return `<i class="fleck" style="left:${rnd() * 100}%;top:${rnd() * 100}%;width:${s}px;height:${s * (0.6 + rnd() * 0.6)}px;transform:rotate(${rnd() * 90}deg)"></i>`; }),
+    cdDecor: () => scatter(34, () => { const a = rnd() * Math.PI * 2, r = 20 + rnd() * 27, s = 2 + rnd() * 4;
+      return `<i style="left:${50 + Math.cos(a) * r}%;top:${50 + Math.sin(a) * r}%;width:${s}px;height:${s * 0.7}px;transform:rotate(${rnd() * 90}deg)"></i>`; }),
+    header: () => `<header class="head">
+      <div>${script(name, `title${F.display_name.length > 7 ? " long" : ""}${/[gjpqy]/.test(F.display_name) ? " tail" : ""}`, "h1")}<div class="subtitle">with ${owner}</div></div>
+      <div class="heart"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 87C20 65 5 48 5 29 5 14 16 5 28 5c10 0 18 6 22 14C54 11 62 5 72 5c12 0 23 9 23 24 0 19-15 36-45 58Z"/></svg>${wrapped}</div>
+    </header>`
+  },
+  sky: {
+    backdrop: () => [["-10%", "-6%", 32], ["58%", "18%", -28], ["8%", "52%", 30], ["70%", "74%", -34]]
+      .map(([l, t, r]) => `<i class="ribbon" style="left:${l};top:${t};transform:rotate(${r}deg)"></i>`).join(""),
+    cdDecor: () => "",
+    header: () => `<header class="head">
+      <div class="tag"><span class="tag-sm">${owner} &amp; ${name}</span>
+        <h1 class="tag-title" style="font-size:${Math.min(46, Math.floor(150 / (F.display_name.length * 0.62)))}px">${name}</h1></div>
+      ${wrapped}
+    </header>`
+  }
+};
+const theme = THEMES[F.theme] || THEMES.blush;
+
+/* ============ PIECES ============
+   One entry per tappable object: whether this friend has data for it (has), its label,
+   its art on the page and its open view. Pieces without data are left off the page. */
+const FLIP_NOTE = "tap the photo to flip it over ↻";
+const PIECES = {
+  cover: {
+    has: () => true, aria: () => "About this reel",
+    art: () => `<div class="case"><div class="cover">${script(initial)}</div></div>`,
+    view: () => `${kicker("intro")}${heading(`${name}, this is us in ${YEAR}`)}
+      <p>${esc(intro?.body || "A tiny album of our year. Tap anything to look closer.")}</p>
+      <div style="margin-top:18px">${Object.values(PIECES).filter(p => p.label && p.has()).map((p, n) => row(pad(n + 1), p.label()[0])).join("")}</div>`
+  },
+  cd: {
+    sum: () => [[plural(texts.total, "text"), plural(texts.total, "text")], ...(pics?.total ? [[plural(pics.total, "picture"), `${plural(pics.total, "picture")} sent`]] : [])],
+    has: () => !!texts, aria: () => "Our text count",
+    label: () => [`${num(texts.total)} texts`, "between us"],
+    art: () => `<div class="cd">${theme.cdDecor()}<span class="cd-ini">${initial}</span></div>`,
+    /* [label, number, how many from you, how many from me] */
+    rows: () => { const t = texts, solo = t.one_on_one_from_me, split = (all, me) => solo == null ? [] : [all - me, me];
+      return [["just us", num(t.one_on_one), ...split(t.one_on_one, solo)], ["in group chats", num(t.group_chats), ...split(t.group_chats, t.from_me - solo)],
+        ["per day, on average", (t.total / daysCounted).toFixed(1)], ...(pics?.total ? [["pictures sent", num(pics.total), pics.from_them, pics.from_me]] : [])]; },
+    view: () => `${kicker("texts")}<div class="spin" aria-hidden="true">${PIECES.cd.art()}</div>
+      <div class="d-big">${num(texts.total)}</div>${heading("texts between us this year")}
+      ${PIECES.cd.rows().map(([l, n, you, me]) => row(l, n + (you == null ? "" : `<br><small>${num(you)} from you, ${num(me)} from me</small>`))).join("")}`
+  },
+  letter: {
+    sum: () => [["1 letter", "a letter for you"]],
+    has: () => !!letter, aria: () => "A letter for you",
+    label: () => ["a letter", "for you"],
+    art: () => `<div class="booklet"><div class="pg">${photo(memories[0], 4)}</div><div class="pg"><div class="lines"><span class="for">for ${name.toLowerCase()}</span></div></div></div>`,
+    page: () => `<div class="letter">${letter.body.split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join("")}<div class="sign">love, ${owner}</div></div>`,
+    view: () => `${kicker("letter")}${heading("a little note")}${PIECES.letter.page()}`
+  },
+  emoji: {
+    sum: () => [[`${esc(emoji.emoji)} top emoji`, `${esc(emoji.emoji)} top emoji`]],
+    has: () => !!emoji, aria: () => "Our most-used emoji",
+    label: () => ["top emoji", `${num(emoji.count)} uses`],
+    art: () => `<div class="sheet"><span class="die main">${esc(emoji.emoji)}</span>${emoji.runners_up.slice(0, 4)
+      .map((e, i) => `<span class="die sm" style="${["left:8%;top:8%", "right:9%;top:12%", "left:12%;bottom:9%", "right:8%;bottom:11%"][i]}">${esc(e)}</span>`).join("")}</div>`,
+    view: () => `${kicker("emoji")}
+      <div class="stickers"><span class="die main" role="img" aria-label="${esc(emoji.emoji)}">${esc(emoji.emoji)}</span></div>
+      <div class="d-big">${num(emoji.count)}×</div>${heading("our most-used emoji")}
+      ${kicker("runners-up")}<div class="stickers">${emoji.runners_up.map(e => `<span class="die">${esc(e)}</span>`).join("")}</div>`
+  },
+  topStickers: {
+    sum: () => [[plural(topStickers.length, "top sticker"), plural(topStickers.length, "top sticker")]],
+    has: () => !!topStickers?.length, aria: () => "Our most-used stickers",
+    label: () => ["top stickers", `our ${topStickers.length} most sent`],
+    art: () => `<div class="fan">${topStickers.slice(0, 3).map(stick).join("")}</div>`,
+    view: () => `${kicker("stickers")}${heading(`our top ${topStickers.length} stickers`)}
+      <ol class="ranks">${topStickers.map((s, i) => `<li>${stick(s, i)}<b>#${i + 1}</b> · sent ${num(s.count)}×</li>`).join("")}</ol>`
+  },
+  unique: {
+    sum: () => [[`only you: ${esc(unique.value)}`, `${esc(unique.value)} ${esc(unique.title)}`]],
+    has: () => !!unique, aria: () => "Your standout stat",
+    label: () => ["only you", "your standout stat"],
+    art: () => `<div class="rosette"><svg viewBox="0 0 100 122" aria-hidden="true">
+      <path class="tail" d="M34 70 22 118l14-7 9 11 9-46ZM66 70l12 48-14-7-9 11-9-46Z"/>
+      <path class="ruffle" d="${RUFFLE}"/><circle class="disc" cx="50" cy="50" r="34"/></svg>
+      <b class="${unique.value.length > 4 ? "wide" : ""}">${esc(unique.value)}</b></div>`,
+    view: () => `${kicker("only you")}<div class="award" aria-hidden="true">${PIECES.unique.art()}</div>
+      ${heading(`${esc(unique.value)} ${esc(unique.title)}`)}<p>${esc(unique.note)}</p>`
+  },
+  memory: {
+    sum: () => [[plural(memories.length, "memory", "memories"), plural(memories.length, "favorite memory", "favorite memories")]],
+    has: () => memories.length > 0, items: () => memories, aria: i => `Photo: ${memories[i].title}`,
+    label: () => ["favorite memories", `${memories.length} photo${memories.length === 1 ? "" : "s"}`],
+    art: i => `<div class="pol">${photo(memories[i], i)}</div>`,
+    /* the hidden heading names the window for screen readers */
+    view: i => `${kicker(`memory ${i + 1} of ${memories.length}`)}${heading(`Memory ${i + 1}`, true)}${PIECES.memory.print(i)}<div class="note">${FLIP_NOTE}</div>
+      ${row(i > 0 ? `<a href="#" data-open="memory" data-i="${i - 1}">← previous</a>` : "",
+            i < memories.length - 1 ? `<a href="#" data-open="memory" data-i="${i + 1}">next →</a>` : "")}`,
+    print: i => { const m = memories[i];
+      const date = m.happened_on ? `<span class="d-label">${dot(m.happened_on)}.${m.happened_on.slice(0, 4)}</span>` : "";
+      /* the caption, story and date are on the back */
+      return `<button class="flip" aria-label="Flip the photo over"><div class="in">
+        <div class="face">${photo(m, i)}</div>
+        <div class="face b"><span class="hand">${esc(m.title)}</span>${m.body ? `<span class="story">${esc(m.body)}</span>` : ""}${date}</div>
+      </div></button>`; }
+  },
+  month: {
+    sum: () => [[`${esc(peakNames(MONTHS))} busiest`, `${esc(peakNames(MONTHS_LONG))}, busiest month${tied ? "s" : ""}`]],
+    has: () => !!byMonth, aria: () => `Our busiest month${tied ? "s" : ""}`,
+    label: () => [`busiest month${tied ? "s" : ""}`, "texts by month"],
+    art: () => { const m = peakNames(MONTHS_LONG);
+      return `<div class="poster"><span class="t">busiest month${tied ? "s" : ""}</span>
+      <span class="m ${m.length > 6 ? "long" : ""}">${esc(m)}</span><div class="bars">${bars()}</div></div>`; },
+    view: () => { const m = esc(peakNames(MONTHS_LONG));
+      return `${kicker("texts by month")}${heading(tied ? `${m} tied for our busiest month` : `${m} was our busiest month`)}
+      <p class="readout" aria-live="polite">${monthLine(peaks[0])}</p>
+      <div class="legend"><span><i class="us"></i>just us</span><span><i></i>group chats</span></div>
+      <div class="chart" role="group" aria-label="Texts per month. Tap a month for its numbers.">
+        ${peaks.map(i => `<span class="callout" style="left:${(i + .5) / 12 * 100}%">${num(maxMonth)}</span>`).join("")}
+        ${byMonth.map((v, i) => `<button class="mo" style="--i:${i}" data-m="${i}" aria-pressed="${i === peaks[0]}" aria-label="${monthLine(i, true)}">
+          <span class="area"><span class="col" style="height:${v / maxMonth * 100}%"><i style="flex:${v - months.one_on_one[i]}"></i><i class="us" style="flex:${months.one_on_one[i]}"></i></span></span><b>${MONTHS[i][0]}</b></button>`).join("")}</div>
+      <div class="note" style="margin-bottom:12px">tap a month to see its numbers</div>
+      ${row("busiest day", `${day(months.busiest_day.date)} · ${num(months.busiest_day.count)} texts`)}
+      ${fullMonths > 1 ? row("quietest month", quietest()) + row("average month", `${num(Math.round(byMonth.slice(0, fullMonths).reduce((a, b) => a + b, 0) / fullMonths))} texts`) : ""}`; }
+  },
+  summary: {
+    has: () => highlights().length > 0, aria: () => "Our year, summed up",
+    label: () => ["our year", "summed up"],
+    art: () => `<div class="backc"><div class="tl">${highlights().map(([s], n) => `${pad(n + 1)} ${s}`).join("<br>")}</div><div class="barcode"></div></div>`,
+    view: () => `${kicker("summary")}${heading(`${name} × me, ${YEAR}`, true)}${PIECES.summary.list()}`,
+    list: () => `<div class="share">${script(name)}<p class="d-label" style="margin:6px 0 14px">${name} × me · ${WRAPPED}</p>
+        ${highlights().map(([, l], n) => row(pad(n + 1), l)).join("")}<div class="barcode"></div></div>`
+  }
+};
+
+/* ============ LAYOUT ============
+   Where each piece sits in its section: at = the object (with --t tilt), tag = its label.
+   A piece with several items (memories) takes a list of spots, and "counts" swaps in a
+   section made for exactly that many of them. */
+const LAYOUT = [
+  { aspect: "390/280", pieces: [
+    { key: "cover", at: "--t:rotate(-7deg);left:4%;top:9%;width:52%" },
+    { key: "cd", at: "--t:none;right:4%;top:30%;width:34%", tag: "right:4%;width:34%;top:19%;text-align:center" } ] },
+  { aspect: "390/300", pieces: [
+    { key: "letter", at: "--t:rotate(-2deg);left:-3%;top:20%;width:74%", tag: "left:4%;top:4%" },
+    { key: "emoji", at: "--t:rotate(4deg);right:4%;top:40%;width:40%", tag: "right:5%;top:22%;text-align:right" } ] },
+  { aspect: "390/360", counts: {
+      1: { aspect: "390/240", at: ["--t:rotate(-3deg);left:calc(50% - var(--w,50%)/2);top:18%;width:var(--w,50%)"] },
+      2: { aspect: "390/250", at: ["--t:rotate(-4deg);left:4%;top:20%;width:var(--w,45%)", "--t:rotate(4deg);right:4%;top:24%;width:var(--w,45%)"] },
+      5: { aspect: "390/570", at: ["--t:rotate(-4deg);left:4%;top:10%;width:var(--w,46%)", "--t:rotate(5deg);right:4%;top:6%;width:var(--w,42%)",
+        "--t:rotate(3deg);left:7%;top:40%;width:var(--w,42%)", "--t:rotate(-4deg);right:5%;top:38%;width:var(--w,44%)", "--t:rotate(-2deg);left:calc(50% - var(--w,46%)/2);top:70%;width:var(--w,46%)"] } },
+    pieces: [
+    { key: "memory", tag: "left:4%;top:0", at: [
+      "--t:rotate(-4deg);--ar:3/4;left:4%;top:18%;width:32%",
+      "--t:rotate(6deg);--ar:4/3;left:40%;top:12%;width:40%",
+      "--t:rotate(-3deg);--ar:4/3;left:50%;top:52%;width:42%",
+      "--t:rotate(8deg);--ar:3/4;left:12%;top:55%;width:26%" ] } ] },
+  { aspect: "390/210", pieces: [
+    { key: "topStickers", at: "--t:rotate(-2deg);left:4%;top:12%;width:57%", tag: "right:5%;top:40%;text-align:right" } ] },
+  { aspect: "390/200", pieces: [
+    { key: "unique", at: "--t:rotate(5deg);left:54%;top:2%;width:36%", tag: "left:8%;top:38%" } ] },
+  { aspect: "390/250", pieces: [
+    { key: "month", at: "--t:rotate(-3deg);left:6%;top:22%;width:42%", tag: "left:4%;top:2%" },
+    { key: "summary", at: "--t:rotate(3deg);right:5%;top:28%;width:42%", tag: "right:6%;top:8%;text-align:right" } ] }
+];
+
+/* ============ PLAY ============
+   An envelope opens into a stack. The stack stays put while each piece is lifted out of it in order,
+   then comes the full page. Anything without data is skipped. In each scene:
+   piece: which part of the stack is lifted out
+   tip:   the line above the buttons
+   wait:  "next" stays hidden until the friend has opened something
+   enter: runs once it's on screen; fresh is false when the same object was already showing (the CD case) */
+/* On the site the real code box is the page before this one, so here the envelope opens by itself.
+   Previews have no sign-in, so they show a stand-in for that page the first time. */
+let signedIn = "live" in document.documentElement.dataset;
+function unseal(stage) {
+  if (!stage.matches(".sealed") || stage.matches(".opening")) return;
+  signedIn = true; stage.classList.add("opening");
+  setTimeout(() => step === 0 && stage.isConnected && go(1), calm ? 0 : 1350);
+}
+/* where each thing peeks out of the stack, from the bottom up; the last one here is on top */
+const STACK = [["summary", "right:0;bottom:0;width:58%;rotate:9deg"], ["month", "left:1%;bottom:0;width:46%;rotate:-9deg"], ["unique", "left:4%;top:0;width:31%;rotate:-12deg"],
+  ["memory", "right:3%;top:0;width:44%;rotate:10deg"], ["cover", "left:15%;top:17%;width:70%;rotate:6deg"], ["letter", "left:7%;top:33%;width:84%;rotate:-5deg"]];
+const wait = ms => new Promise(done => setTimeout(done, calm ? 0 : ms));
+const SCENES = [
+  { html: () => `<h1 class="mailed"><b>${YEAR}</b> friendship wrapped</h1>
+    <form><div class="envelope">
+      <div class="contents" aria-hidden="true"><i style="background:${esc(F.accent_color)}"></i><i></i></div>
+      <div class="pocket"></div><div class="flap"></div><div class="seal" aria-hidden="true">${owner[0]}</div>
+      ${signedIn ? "" : `<label class="code">your secret code<input autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="NAME-XXXX-XXXX"></label>`}
+    </div>
+    ${signedIn ? "" : `<div class="below"><p class="message">Preview: anything you type opens it.</p><button class="go">open it</button><p class="small">You have mail. Your code is in the text from ${owner}.</p></div>`}</form>`,
+    start: el => { if (signedIn) setTimeout(() => unseal(el), calm ? 0 : 500); } },
+  {},
+  letter && { piece: "letter", html: () => heading("a letter for you", true) + `<div class="card">${PIECES.letter.page()}</div>` },
+  texts && { piece: "cover", wait: true, tip: "↓ tap the case to open it", html: () => `<div class="card spread"><div class="size"></div><div class="box">
+      <div class="case tray-side"><div class="tray">${PIECES.cd.art()}</div></div>
+      <div class="case rear"><div class="inlay">
+        ${emoji ? `<div class="big-emoji"><span class="die">${esc(emoji.emoji)}</span><div><b>${num(emoji.count)}×</b><small>our top emoji</small>
+          <div class="others">${emoji.runners_up.map(x => `<span class="die">${esc(x)}</span>`).join("")}</div></div></div>` : ""}
+        ${topStickers?.length ? `<h2>our top ${topStickers.length > 1 ? `${topStickers.length} stickers` : "sticker"}</h2>
+          <ol class="grid ${topStickers.length < 4 ? "few" : ""}">${topStickers.map((s, i) => `<li>${stick(s, i)}${num(s.count)}×</li>`).join("")}</ol>` : ""}
+      </div></div>
+      <div class="lid">
+        ${PIECES.cover.art()}
+        <div class="case inside" tabindex="-1" aria-hidden="true"><div><h2><b>${num(texts.total)}</b> texts between us this year</h2>
+          ${PIECES.cd.rows().map(([l, n, you, me]) => `<div class="st"><span>${l.split(",")[0]}</span><b>${n}</b>${you == null ? "" : `<small>${num(you)} you, ${num(me)} me</small>`}</div>`).join("")}</div></div>
+      </div>
+      <button class="open-it" aria-label="Open the CD case"></button>
+    </div></div>`,
+    enter: async (el, fresh) => { if (fresh) return; el.querySelector(".box").classList.remove("over"); await wait(950); if (step === caseStep) openCase(); } },
+  texts && (emoji || topStickers?.length) && { piece: "cover", tip: `<button class="link" data-turn>flip the case ↻</button>`,
+    /* the cover swings shut, then the whole case turns over */
+    enter: async el => { const box = el.querySelector(".box"); if (box.matches(".on")) { box.classList.remove("on"); await wait(1000); } if (step === caseStep + 1) box.classList.add("over"); } },
+  ...memories.map((_, i) => ({ piece: "memory", tip: FLIP_NOTE, html: () => heading(`Memory ${i + 1}`, true) + `<div class="card print">${PIECES.memory.print(i)}</div>` })),
+  unique && { piece: "unique", html: () => `<div class="card paper only">${PIECES.unique.view()}</div>` },
+  byMonth && { piece: "month", html: () => `<div class="card paper">${PIECES.month.view()}</div>` },
+  highlights().length && { piece: "summary", html: () => heading("our year, summed up", true) + `<div class="card">${PIECES.summary.list()}</div>` }
+].filter(Boolean);
+const caseStep = SCENES.findIndex(x => x.piece === "cover");
+/* the back of the case reuses the case that's already there; if it isn't (going back to it), draw it */
+if (SCENES[caseStep + 1]?.piece === "cover") SCENES[caseStep + 1].html = SCENES[caseStep]?.html;
+
+const pageEl = document.getElementById("page"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let step = 0, moving = false;
+
+/* the envelope page looks the same for everyone; the friend's own colors arrive with the stack */
+let wearing;
+function dress(look, accent) {
+  document.documentElement.dataset.theme = Object.keys(THEMES).find(k => THEMES[k] === look);
+  document.documentElement.style.setProperty("--accent", accent || "#F2B9C8");
+  const bg = pageEl.querySelector(".bg");
+  if (bg && (wearing !== look || !bg.innerHTML)) { seed = 7; bg.innerHTML = look.backdrop(40); }
+  wearing = look;
+}
+
+const table = () => `<div class="table">${theme.header()}<div class="stack">${STACK.filter(([key]) => PIECES[key].has()).map(([key, at], i) => {
+  const look = `style="${at};--d:${i}" data-piece="${key}"`;
+  return key === "letter" ? `<button class="folded" ${look} data-go="2" aria-label="Open the letter">for ${name}</button>` : `<div aria-hidden="true" ${look}>${PIECES[key].art(0)}</div>`; }).join("")}</div></div><div class="focus"></div>`;
+
+/* move a card between its place in the stack and the front */
+async function lift(stage, key, back) {
+  const card = stage.querySelector(".card"), piece = stage.querySelector(`[data-piece="${key}"]`);
+  if (!card || !piece) return;
+  const a = piece.getBoundingClientRect(), b = card.getBoundingClientRect(), size = card.querySelector(".size") || card;
+  const there = { translate: `${a.left + a.width / 2 - b.left - b.width / 2}px ${a.top + a.height / 2 - b.top - b.height / 2}px`, scale: piece.offsetWidth / size.offsetWidth, rotate: piece.style.rotate };
+  const here = { translate: "0px 0px", scale: 1, rotate: "0deg" };
+  piece.classList.add("out"); stage.classList.toggle("picked", !back);
+  if (!calm) {
+    const [from, to] = back ? [here, there] : [there, here];
+    card.animate([{ opacity: back ? 1 : 0 }, { opacity: 1, offset: back ? .7 : .3 }, { opacity: back ? 0 : 1 }], { duration: back ? 420 : 650, fill: "backwards" });
+    card.animate([from, to], { duration: back ? 420 : 650, easing: "cubic-bezier(.4,0,.2,1)", fill: "backwards" });
+    if (back) await wait(400);
+  }
+  if (back) piece.classList.remove("out");
+}
+
+function showNav(n) {
+  const scene = SCENES[n];
+  pageEl.querySelector(".nav").innerHTML = `${n > 1 ? `<div class="tip">${scene.tip || ""}</div><button class="link" data-go="${n - 1}">← back</button>` : ""}
+    <button class="go" data-go="${n + 1}"${scene.wait ? " hidden" : ""}>${n === SCENES.length - 1 ? "see it all" : "next"}</button>
+    ${n !== 1 ? "" : `<button class="link skip" data-go="${SCENES.length}">skip to the full recap</button>`}`;
+}
+
+function openCase() {
+  const box = pageEl.querySelector(".box"), stats = box.querySelector(".inside");
+  box.classList.add("on");
+  stats.removeAttribute("aria-hidden"); stats.focus({ preventScroll: true });
+  pageEl.querySelector(".tip").textContent = "";
+  setTimeout(() => { if (step === caseStep) pageEl.querySelector(".nav .go").hidden = false; }, calm ? 0 : 1100);
+}
+
+/* go(0) starts it from the top; one past the last section is the full page */
+async function go(n) {
+  if (moving) return;
+  moving = true;
+  let stage = pageEl.querySelector(".stage");
+  const scene = SCENES[n], was = SCENES[step], inStack = step > 0 && scene && n > 0 && stage;
+  const same = inStack && n !== step && Math.abs(n - step) === 1 && scene.piece === "cover" && was.piece === "cover";
+  if (same) { step = n; moving = false; showNav(n); stage.focus({ preventScroll: true }); scene.enter(stage, false); return; }
+  if (inStack) { if (was.piece) await lift(stage, was.piece, true); }
+  else if (stage) { stage.classList.add("leaving"); await wait(250); }
+  step = n; seed = 7; moving = false;
+  scrollTo(0, 0);
+  pageEl.classList.toggle("playing", !!scene);
+  if (!scene) { dress(theme, F.accent_color); seed = 7; renderPage(); pageEl.focus({ preventScroll: true }); return; }
+  if (!stage) {
+    pageEl.innerHTML = `<div class="bg"></div><section class="stage" tabindex="-1"></section><nav class="nav"></nav>`;
+    stage = pageEl.querySelector(".stage");
+  }
+  dress(n ? theme : THEMES.blush, n ? F.accent_color : "");
+  if (!n) { stage.className = "stage sealed"; stage.innerHTML = scene.html(); return scene.start(stage); }
+  if (!inStack) { stage.className = "stage playing-stack"; stage.innerHTML = table(); }
+  showNav(n);
+  const focus = stage.querySelector(".focus");
+  focus.innerHTML = scene.piece ? scene.html() : "";
+  for (const list of [".letter>*", ".share .d-row"]) focus.querySelectorAll(list).forEach((x, i) => x.style.setProperty("--i", i));
+  stage.focus({ preventScroll: true });
+  if (scene.piece) lift(stage, scene.piece); else stage.classList.remove("picked");
+  scene.enter?.(stage, true);
+}
+
+/* ============ FULL PAGE ============ */
+let order = 0; /* staggers the drop-in animation */
+const button = (key, at, i) => `<button class="obj" data-open="${key}"${i === undefined ? "" : ` data-i="${i}"`}
+  aria-label="${esc(PIECES[key].aria(i))}" style="${at};animation-delay:${(.05 + order++ * .1).toFixed(2)}s">${PIECES[key].art(i)}</button>`;
+
+function renderPiece({ key, at, tag }) {
+  const p = PIECES[key];
+  if (!p.has()) return "";
+  const [b, s] = p.label ? p.label() : [];
+  const label = tag ? `<div class="label" style="${tag}"><b>${b}</b><span>${s}</span></div>` : "";
+  const objects = Array.isArray(at)
+    ? p.items().slice(0, at.length).map((_, i) => button(key, at[i], i)).join("")
+    : button(key, at);
+  return label + objects;
+}
+
+function renderPage() {
+  const sections = LAYOUT.map(sec => {
+    const own = sec.counts?.[PIECES[sec.pieces[0].key].items().length];
+    if (own) sec = { aspect: own.aspect, pieces: [{ ...sec.pieces[0], at: own.at }] };
+    const inner = sec.pieces.map(renderPiece).join("");
+    return inner && `<section class="sec${own ? " roomy" : ""}" style="aspect-ratio:${sec.aspect}">${inner}</section>`;
+  }).join("");
+  const preview = Object.entries(REELS).map(([k, r]) =>
+    `<button data-preview="${k}"${r === REEL ? ' aria-current="true"' : ""}>${esc(r.friend.display_name)}</button>`).join("");
+  order = 0;
+  pageEl.innerHTML = `${theme.backdrop(70)}${theme.header()}
+    <p class="hint">↓ tap anything to take a closer look</p>${sections}
+    <div class="again"><button class="go" data-go="0">↻ play it again</button></div>
+    ${"live" in document.documentElement.dataset ? `<form class="proto" method="post" action="/sign-out"><button>sign out</button></form>`
+      : Object.keys(REELS).length > 1 ? `<div class="proto">prototype preview: ${preview}</div>` : ""}`;
+}
+
+/* Where there's room, a photo keeps its own shape so nobody gets cropped out. */
+document.addEventListener("load", e => {
+  const img = e.target, obj = img.closest?.(".roomy .obj");
+  if (!img.matches?.("img.photo") || !(obj || img.closest(".flip"))) return;
+  const ratio = Math.min(4 / 3, Math.max(3 / 4, img.naturalWidth / img.naturalHeight));
+  img.style.aspectRatio = ratio;
+  if (ratio < 1) obj?.style.setProperty("--w", "34%");
+}, true);
+
+document.addEventListener("submit", e => {
+  const stage = e.target.closest(".sealed");
+  if (stage) { e.preventDefault(); unseal(stage); }
+});
+
+const dlg = document.getElementById("detail"), body = document.getElementById("d-body");
+document.addEventListener("click", e => {
+  const pv = e.target.closest("[data-preview]");
+  if (pv) { sessionStorage.setItem("preview", pv.dataset.preview); location.reload(); return; }
+  const to = e.target.closest("[data-go]");
+  if (to) { body.innerHTML = ""; go(+to.dataset.go); return; }
+  if (e.target.closest(".open-it")) { openCase(); return; }
+  if (e.target.closest("[data-turn]") || (step === caseStep + 1 && e.target.closest(".box"))) { pageEl.querySelector(".box").classList.toggle("over"); return; }
+  const mo = e.target.closest("[data-m]");
+  if (mo) {
+    const box = mo.closest(".chart").parentNode;
+    box.querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-pressed", b === mo));
+    box.querySelector(".readout").innerHTML = monthLine(+mo.dataset.m);
+    return;
+  }
+  const flip = e.target.closest(".flip");
+  if (flip) { flip.classList.toggle("flipped"); return; }
+  const t = e.target.closest("[data-open]");
+  if (t) {
+    e.preventDefault();
+    body.innerHTML = PIECES[t.dataset.open].view(t.dataset.i === undefined ? undefined : +t.dataset.i);
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+    return;
+  }
+  if (e.target === dlg) dlg.close(); /* tap the dim area to close */
+});
+
+go(0);
+</script>
+</body>
+</html>

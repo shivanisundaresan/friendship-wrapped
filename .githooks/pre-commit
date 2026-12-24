@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks commits that include private friend data, message databases or photos,
+# even if someone forces them past .gitignore with `git add -f`.
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^data/|(^|/)chat\.db|\.(db|sqlite|heic|jpe?g|png|webp|gif|mov|mp4)$' )
+if [ -n "$bad" ]; then
+  echo "Commit blocked: these files hold private data and must stay on this computer:" >&2
+  echo "$bad" | sed 's/^/  /' >&2
+  echo "Unstage them with: git restore --staged <file>" >&2
+  exit 1
+fi
